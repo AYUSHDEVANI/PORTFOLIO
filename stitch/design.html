@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Geist:wght@400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --primary: #000000;
+            --secondary: #006a63;
+            --surface: #f9f9f7;
+            --card-radius: 22px;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            overflow-x: hidden;
+            background-color: var(--surface);
+        }
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Ffilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .grid-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0);
+            background-size: 48px 48px;
+        }
+        .glass-morphic {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .linear-nav {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02);
+        }
+        .premium-shadow {
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.05);
+        }
+        .premium-card {
+            border-radius: var(--card-radius);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.08);
+        }
+        .arch-node {
+            padding: 8px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 10px;
+            border: 1px solid rgba(0,0,0,0.05);
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            white-space: nowrap;
+        }
+        .arch-line {
+            stroke: rgba(0, 106, 99, 0.2);
+            stroke-width: 1.5;
+            fill: none;
+        }
+        .reveal {
+            opacity: 1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "outline": "#747878",
+                        "primary-container": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "surface-dim": "#dadad8",
+                        "on-primary-fixed": "#1c1b1b",
+                        "on-surface": "#1a1c1b",
+                        "on-surface-variant": "#444748",
+                        "inverse-on-surface": "#f1f1ef",
+                        "on-primary-fixed-variant": "#474646",
+                        "on-tertiary-fixed": "#00201c",
+                        "background": "#f9f9f7",
+                        "surface-container-highest": "#e2e3e1",
+                        "surface-container-low": "#f4f4f2",
+                        "surface": "#f9f9f7",
+                        "surface-tint": "#5f5e5e",
+                        "on-tertiary-container": "#009485",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#9cf2e8",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#006a63",
+                        "tertiary": "#000000",
+                        "on-primary-container": "#858383",
+                        "on-background": "#1a1c1b",
+                        "inverse-primary": "#c8c6c5",
+                        "primary": "#000000",
+                        "surface-container": "#eeeeec",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#e5e2e1",
+                        "primary-fixed-dim": "#c8c6c5",
+                        "surface-variant": "#e2e3e1",
+                        "surface-bright": "#f9f9f7",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#2f3130",
+                        "tertiary-container": "#00201c",
+                        "tertiary-fixed-dim": "#4fdbc8",
+                        "on-secondary-container": "#006f67",
+                        "outline-variant": "#c4c7c7",
+                        "surface-container-high": "#e8e8e6",
+                        "secondary-container": "#99efe5",
+                        "on-secondary-fixed-variant": "#00504a",
+                        "tertiary-fixed": "#71f8e4",
+                        "secondary-fixed-dim": "#80d5cb",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#00201d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "card": "22px"
+                    },
+                    "spacing": {
+                        "element-gap": "32px",
+                        "section-gap": "160px",
+                        "gutter": "32px",
+                        "margin-mobile": "24px",
+                        "margin-page": "64px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "mono-code": ["Geist"],
+                        "headline-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+                        "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "mono-code": ["14px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "display-lg": ["84px", {"lineHeight": "92px", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "26px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-lg": ["20px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="text-on-surface font-body-md selection:bg-secondary-container selection:text-on-secondary-container grid-pattern relative">
+<div class="noise-overlay"></div>
+<!-- Navbar -->
+<nav class="fixed top-8 left-1/2 -translate-x-1/2 z-[100] w-fit">
+<div class="linear-nav rounded-full px-2 py-2 flex items-center gap-1">
+<div class="w-10 h-10 flex items-center justify-center font-bold text-primary mr-4 ml-2">AD</div>
+<div class="flex items-center">
+<a class="px-5 py-2.5 rounded-full text-xs font-label-caps tracking-widest text-on-surface-variant hover:text-primary transition-all relative group" href="#projects">
+                PROJECTS
+                <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-secondary rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
+</a>
+<a class="px-5 py-2.5 rounded-full text-xs font-label-caps tracking-widest text-on-surface-variant hover:text-primary transition-all relative group" href="#experience">
+                EXPERIENCE
+            </a>
+<a class="px-5 py-2.5 rounded-full text-xs font-label-caps tracking-widest text-on-surface-variant hover:text-primary transition-all relative group" href="#skills">
+                SKILLS
+            </a>
+<a class="ml-4 px-6 py-2.5 bg-primary text-on-primary rounded-full font-label-caps text-[10px] tracking-widest hover:bg-secondary transition-all" href="#contact">
+                START PROJECT
+            </a>
+</div>
+</div>
+</nav>
+<main id="content">
+<!-- Hero Section -->
+<section class="min-h-screen flex items-center max-w-container-max mx-auto px-margin-page relative pt-32 pb-24">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center w-full z-10">
+<div class="lg:col-span-5 flex flex-col gap-10 reveal">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-outline-variant/30 w-fit bg-white/50 backdrop-blur-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="text-[10px] font-label-caps tracking-[0.2em] text-on-surface-variant">AVAILABLE FOR Q4 2024</span>
+</div>
+<h1 class="font-display-lg text-display-lg-mobile lg:text-7xl xl:text-display-lg leading-[0.9] tracking-tighter">
+                    Architecting<br/><span class="text-secondary italic">Intelligence</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-md border-l-2 border-secondary/20 pl-8 py-2">
+                    Crafting intelligent digital ecosystems at the nexus of <span class="text-primary font-semibold">AI Architecture</span> and enterprise-grade performance.
+                </p>
+<div class="flex gap-4 mt-4">
+<button class="px-10 py-5 bg-primary text-on-primary rounded-full font-label-caps text-xs tracking-widest hover:bg-secondary transition-all shadow-xl shadow-primary/10">CASE STUDIES</button>
+<button class="px-10 py-5 border border-primary/10 rounded-full font-label-caps text-xs tracking-widest hover:border-primary transition-all">CONNECT</button>
+</div>
+</div>
+<!-- Unified AI Architecture Centerpiece -->
+<div class="lg:col-span-7 relative h-[600px] flex items-center justify-center reveal">
+<div class="relative w-full max-w-2xl h-full flex items-center justify-center">
+<!-- Elegant Connectors Layer -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 600 500">
+<path class="arch-line" d="M50,250 C150,250 100,150 200,150"></path>
+<path class="arch-line" d="M200,150 L350,150"></path>
+<path class="arch-line" d="M350,150 C450,150 450,250 550,250"></path>
+<path class="arch-line" d="M200,150 C200,250 300,250 300,300"></path>
+<path class="arch-line" d="M300,300 L300,400"></path>
+<path class="arch-line" d="M300,400 C300,450 450,450 550,250"></path>
+<path class="arch-line" d="M350,150 C400,80 500,80 550,250" stroke-dasharray="4 4"></path>
+</svg>
+<!-- Nodes -->
+<div class="absolute left-[20px] top-1/2 -translate-y-1/2 arch-node">User Query</div>
+<div class="absolute left-[150px] top-[130px] flex flex-col gap-8">
+<div class="arch-node shadow-lg bg-surface border-secondary/10">Vision Encoder</div>
+<div class="arch-node">Retriever</div>
+</div>
+<div class="absolute left-[280px] top-[130px] w-32 h-40 glass-morphic rounded-3xl flex flex-col items-center justify-center gap-4 border-secondary/20">
+<div class="text-[10px] font-label-caps text-secondary">LangGraph</div>
+<div class="w-12 h-1 bg-secondary/10 rounded-full"></div>
+<div class="arch-node text-[10px]">Memory</div>
+</div>
+<div class="absolute left-[260px] top-[380px] arch-node bg-primary text-white">Vector DB</div>
+<div class="absolute right-[80px] top-[130px] flex flex-col gap-4">
+<div class="arch-node bg-secondary text-white border-none shadow-secondary/20 shadow-xl">Reasoning Engine</div>
+<div class="arch-node">LLM / MoE</div>
+</div>
+<div class="absolute right-[20px] top-1/2 -translate-y-1/2 arch-node bg-white border-emerald-500/20 text-emerald-700">Safety Layer</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Trust Bar -->
+<section class="py-24 relative overflow-hidden">
+<div class="max-w-container-max mx-auto px-margin-page">
+<div class="flex flex-col md:flex-row items-center justify-between gap-12 border-y border-outline-variant/10 py-12">
+<p class="font-label-caps text-[9px] tracking-[0.4em] text-outline uppercase max-w-[150px]">Strategic Collaboration</p>
+<div class="flex flex-wrap justify-center gap-12 md:gap-20 opacity-30">
+<div class="flex items-center gap-2"><span class="h-5 w-5 bg-black rounded-sm"></span><span class="font-bold text-sm tracking-tighter">ANTHROPIC_AI</span></div>
+<div class="flex items-center gap-2"><span class="h-5 w-5 bg-black rounded-sm"></span><span class="font-bold text-sm tracking-tighter">DATASTAX_VC</span></div>
+<div class="flex items-center gap-2"><span class="h-5 w-5 bg-black rounded-sm"></span><span class="font-bold text-sm tracking-tighter">NVIDIA_INCEPTION</span></div>
+<div class="flex items-center gap-2"><span class="h-5 w-5 bg-black rounded-sm"></span><span class="font-bold text-sm tracking-tighter">Y_COMBINATOR</span></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Featured Projects -->
+<section class="py-section-gap overflow-hidden" id="projects">
+<div class="max-w-container-max mx-auto px-margin-page">
+<div class="flex flex-col gap-4 mb-24 reveal">
+<span class="font-label-caps text-xs text-secondary tracking-[0.4em]">PORTFOLIO SELECTION</span>
+<h2 class="font-display-lg text-6xl md:text-8xl font-bold tracking-tighter leading-none">The Work.</h2>
+</div>
+<!-- Project 1: IndustriFix AI -->
+<div class="mb-48 reveal">
+<div class="relative w-full aspect-[21/9] bg-primary rounded-[40px] overflow-hidden group cursor-pointer shadow-2xl">
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent z-10"></div>
+<div class="absolute inset-0 opacity-60 bg-[url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&amp;fit=crop&amp;q=80')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"></div>
+<!-- Architecture Diagram Mockup Overlay -->
+<div class="absolute top-12 right-12 w-1/3 aspect-video glass-morphic rounded-2xl z-20 border-white/10 hidden md:block p-4">
+<div class="flex gap-2 mb-4"><div class="w-2 h-2 rounded-full bg-red-500/50"></div><div class="w-2 h-2 rounded-full bg-yellow-500/50"></div><div class="w-2 h-2 rounded-full bg-green-500/50"></div></div>
+<div class="space-y-2">
+<div class="h-2 bg-white/10 rounded w-full"></div>
+<div class="h-2 bg-white/10 rounded w-4/5"></div>
+<div class="h-2 bg-secondary/30 rounded w-2/3"></div>
+</div>
+</div>
+<div class="absolute bottom-12 left-12 right-12 z-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div class="max-w-2xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="px-4 py-1.5 glass-morphic text-white border-white/20 rounded-full font-label-caps text-[9px] tracking-widest uppercase">Manufacturing AI</span>
+<span class="text-secondary font-bold text-xs">0.4s INFERENCE</span>
+</div>
+<h3 class="font-headline-xl text-5xl md:text-7xl text-white font-bold tracking-tighter">IndustriFix AI</h3>
+<p class="text-white/60 font-body-lg mt-6 max-w-xl">Deep-tech RAG architecture for industrial telemetry, mapping semantic sensor data to actionable maintenance protocols.</p>
+</div>
+<button class="w-20 h-20 rounded-full bg-white flex items-center justify-center text-primary transition-all duration-500 group-hover:scale-110 group-hover:rotate-12">
+<span class="material-symbols-outlined text-3xl">arrow_outward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Project 2: AI Support Bot -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-48 reveal">
+<div class="bg-surface-container rounded-[40px] p-16 flex flex-col justify-center border border-outline-variant/10 premium-card">
+<span class="font-label-caps text-[10px] text-secondary tracking-widest mb-6">CASE 02 / ENTERPRISE</span>
+<h3 class="font-headline-xl text-5xl font-bold tracking-tight mb-8">Sentinel Support</h3>
+<p class="font-body-lg text-on-surface-variant mb-12">Automated customer success infrastructure using chain-of-thought reasoning to resolve 85% of complex billing queries without human intervention.</p>
+<a class="inline-flex items-center gap-4 font-label-caps text-xs tracking-widest group text-primary font-bold" href="#">
+                        VIEW INTERFACE 
+                        <span class="w-12 h-[2px] bg-primary transition-all group-hover:w-20"></span>
+</a>
+</div>
+<div class="rounded-[40px] bg-white border border-outline-variant/10 overflow-hidden min-h-[500px] relative p-12 flex items-center justify-center">
+<div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-outline-variant/10 overflow-hidden">
+<div class="p-4 border-b border-outline-variant/10 flex items-center justify-between bg-surface">
+<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-secondary"></div><span class="text-[10px] font-bold">SENTINEL AI</span></div>
+<div class="h-2 w-12 bg-outline-variant/20 rounded-full"></div>
+</div>
+<div class="p-6 space-y-6">
+<div class="flex gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary text-xs">AI</div>
+<div class="p-3 bg-secondary/5 rounded-2xl rounded-tl-none text-xs leading-relaxed max-w-[80%]">How can I assist with your enterprise integration today?</div>
+</div>
+<div class="flex flex-row-reverse gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/10"></div>
+<div class="p-3 bg-primary text-white rounded-2xl rounded-tr-none text-xs leading-relaxed max-w-[80%] shadow-lg shadow-primary/10">I need to sync my Vector DB with the new LangGraph node.</div>
+</div>
+<div class="flex gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary text-xs">AI</div>
+<div class="p-3 bg-secondary/5 rounded-2xl rounded-tl-none text-xs leading-relaxed max-w-[80%]">Processing. Initializing reasoning path for Vector-Graph sync...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Project 3: Clarity Notes -->
+<div class="relative bg-primary rounded-[60px] p-12 md:p-32 mb-48 overflow-hidden reveal">
+<div class="absolute top-0 right-0 w-1/2 h-full bg-secondary opacity-5 blur-[120px]"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-16 relative z-10">
+<div class="lg:col-span-5">
+<h3 class="font-headline-xl text-5xl text-white font-bold tracking-tight mb-8">Clarity Notes</h3>
+<p class="text-white/60 font-body-lg mb-12">Next-gen transcription engine that uses semantic embedding to auto-link meeting notes with project documentation.</p>
+<div class="flex flex-wrap gap-3">
+<span class="px-4 py-2 rounded-full border border-white/10 text-white/40 text-[9px] font-label-caps">WHISPER-V3</span>
+<span class="px-4 py-2 rounded-full border border-white/10 text-white/40 text-[9px] font-label-caps">PINECONE</span>
+<span class="px-4 py-2 rounded-full border border-white/10 text-white/40 text-[9px] font-label-caps">TIPTAP</span>
+</div>
+</div>
+<div class="lg:col-span-7 relative flex items-center justify-center min-h-[400px]">
+<div class="absolute top-0 left-0 w-64 h-80 bg-white/5 border border-white/10 rounded-2xl rotate-[-6deg] backdrop-blur-xl p-6">
+<div class="h-2 w-20 bg-white/20 rounded-full mb-4"></div>
+<div class="space-y-3">
+<div class="h-1 bg-white/10 rounded w-full"></div>
+<div class="h-1 bg-white/10 rounded w-full"></div>
+<div class="h-1 bg-white/10 rounded w-2/3"></div>
+</div>
+</div>
+<div class="w-72 h-96 bg-white rounded-3xl p-10 shadow-2xl relative z-10 flex flex-col premium-shadow">
+<div class="mb-8"><span class="text-[10px] font-bold text-secondary">TRANSCRIPT LIVE</span></div>
+<div class="space-y-6">
+<div class="flex gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary mt-1.5"></div>
+<p class="text-[11px] leading-relaxed font-medium">"We need to focus on the semantic density of the retriever module..."</p>
+</div>
+<div class="h-[1px] bg-black/5 w-full"></div>
+<div class="space-y-3">
+<div class="text-[9px] font-label-caps text-black/40">LINKED CONCEPTS</div>
+<div class="flex gap-2">
+<div class="px-2 py-1 bg-secondary/10 rounded text-[9px] text-secondary font-bold">RAG Architecture</div>
+<div class="px-2 py-1 bg-secondary/10 rounded text-[9px] text-secondary font-bold">Latency</div>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute bottom-0 right-0 w-64 h-80 bg-white/10 border border-white/10 rounded-2xl rotate-[6deg] backdrop-blur-lg"></div>
+</div>
+</div>
+</div>
+<!-- Project 4 & 5 (Editorial Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12 reveal">
+<div class="group cursor-pointer">
+<div class="aspect-[16/10] bg-surface-container rounded-[40px] mb-8 overflow-hidden relative border border-outline-variant/10 p-12 flex items-center justify-center">
+<div class="absolute inset-0 bg-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<!-- Lab Visualization Mockup -->
+<div class="w-full h-full border border-black/5 rounded-xl bg-white p-4 shadow-inner">
+<div class="flex justify-between mb-8"><div class="h-3 w-20 bg-black/5 rounded"></div><div class="h-3 w-8 bg-black/5 rounded"></div></div>
+<div class="grid grid-cols-4 gap-4 items-end h-24">
+<div class="bg-secondary/20 h-[60%] rounded-t-sm"></div>
+<div class="bg-secondary/40 h-[90%] rounded-t-sm"></div>
+<div class="bg-secondary/10 h-[40%] rounded-t-sm"></div>
+<div class="bg-secondary/30 h-[70%] rounded-t-sm"></div>
+</div>
+</div>
+</div>
+<div class="px-4 flex justify-between items-start">
+<div>
+<h3 class="font-headline-lg text-2xl font-bold tracking-tight">LabBot V4</h3>
+<p class="text-on-surface-variant mt-2 font-body-md opacity-60 text-sm">IoT Predictive Analytics for Biotech</p>
+</div>
+<span class="material-symbols-outlined text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all">arrow_forward</span>
+</div>
+</div>
+<div class="group cursor-pointer md:mt-24">
+<div class="aspect-[16/10] bg-surface-container rounded-[40px] mb-8 overflow-hidden relative border border-outline-variant/10 p-12 flex items-center justify-center">
+<div class="absolute inset-0 bg-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<!-- Financial Chart Mockup -->
+<div class="w-full h-full border border-black/5 rounded-xl bg-white p-6 shadow-inner relative overflow-hidden">
+<div class="h-1 bg-secondary/10 w-full mb-12"></div>
+<div class="flex gap-4">
+<div class="w-1/3 h-32 border-r border-black/5 flex flex-col gap-4">
+<div class="h-1 bg-black/10 w-full"></div>
+<div class="h-1 bg-black/5 w-2/3"></div>
+</div>
+<div class="flex-1 space-y-4">
+<div class="flex gap-2"><div class="w-2 h-2 rounded-full bg-secondary"></div><div class="h-2 w-full bg-secondary/10 rounded"></div></div>
+<div class="flex gap-2"><div class="w-2 h-2 rounded-full bg-primary"></div><div class="h-2 w-full bg-primary/10 rounded"></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="px-4 flex justify-between items-start">
+<div>
+<h3 class="font-headline-lg text-2xl font-bold tracking-tight">PIKRS Financial</h3>
+<p class="text-on-surface-variant mt-2 font-body-md opacity-60 text-sm">High-Density Market Visualization</p>
+</div>
+<span class="material-symbols-outlined text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tech Stack Ecosystem -->
+<section class="py-section-gap relative overflow-hidden" id="skills">
+<div class="max-w-container-max mx-auto px-margin-page relative z-10">
+<div class="text-center mb-24 reveal">
+<span class="font-label-caps text-xs text-secondary tracking-[0.4em] mb-4 block">CORE CAPABILITIES</span>
+<h2 class="font-display-lg text-6xl font-bold tracking-tighter">Technology Ecosystem</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Main Cluster -->
+<div class="md:col-span-8 p-12 glass-morphic rounded-[40px] border border-outline-variant/10 premium-shadow">
+<div class="flex justify-between items-center mb-16">
+<h4 class="text-3xl font-bold tracking-tight">AI &amp; Neural Architecture</h4>
+<div class="px-4 py-1 bg-secondary/10 rounded-full text-[10px] font-bold text-secondary">PRIMARY FOCUS</div>
+</div>
+<div class="flex flex-wrap gap-6">
+<div class="flex items-center gap-4 p-5 bg-white rounded-3xl border border-black/5 shadow-sm min-w-[200px]">
+<div class="w-10 h-10 bg-secondary/5 rounded-2xl flex items-center justify-center text-secondary font-bold">LC</div>
+<div><p class="font-bold text-sm">LangChain</p><p class="text-[10px] text-black/40">Orchestration</p></div>
+</div>
+<div class="flex items-center gap-4 p-5 bg-white rounded-3xl border border-black/5 shadow-sm min-w-[200px]">
+<div class="w-10 h-10 bg-secondary/5 rounded-2xl flex items-center justify-center text-secondary font-bold">PT</div>
+<div><p class="font-bold text-sm">PyTorch</p><p class="text-[10px] text-black/40">Model Dev</p></div>
+</div>
+<div class="flex items-center gap-4 p-5 bg-white rounded-3xl border border-black/5 shadow-sm min-w-[200px]">
+<div class="w-10 h-10 bg-secondary/5 rounded-2xl flex items-center justify-center text-secondary font-bold">QD</div>
+<div><p class="font-bold text-sm">Qdrant</p><p class="text-[10px] text-black/40">Vector Search</p></div>
+</div>
+<div class="flex items-center gap-4 p-5 bg-white rounded-3xl border border-black/5 shadow-sm min-w-[200px]">
+<div class="w-10 h-10 bg-secondary/5 rounded-2xl flex items-center justify-center text-secondary font-bold">OA</div>
+<div><p class="font-bold text-sm">OpenAI SDK</p><p class="text-[10px] text-black/40">Inference</p></div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar Stack -->
+<div class="md:col-span-4 space-y-8">
+<div class="p-10 bg-primary text-white rounded-[40px] premium-shadow h-1/2 flex flex-col justify-between">
+<span class="material-symbols-outlined text-4xl text-secondary">hub</span>
+<div>
+<h4 class="text-xl font-bold mb-4 tracking-tight">Cloud Infrastructure</h4>
+<p class="text-white/40 text-sm leading-relaxed">Scaling distributed inference on AWS and GCP with Kubernetes orchestration.</p>
+</div>
+</div>
+<div class="p-10 bg-secondary text-white rounded-[40px] premium-shadow h-1/2 flex flex-col justify-between">
+<span class="material-symbols-outlined text-4xl text-white/50">code_blocks</span>
+<div>
+<h4 class="text-xl font-bold mb-4 tracking-tight">Systems Engineering</h4>
+<p class="text-white/80 text-sm leading-relaxed">High-performance Rust and Go backend services with ultra-low latency.</p>
+</div>
+</div>
+</div>
+<!-- Engineering Horizontal -->
+<div class="md:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="p-10 bg-surface-container rounded-[40px] border border-outline-variant/10">
+<h5 class="text-[10px] font-label-caps tracking-[0.2em] text-secondary mb-6">FRONTEND</h5>
+<p class="text-xl font-bold leading-tight">React, Next.js, TypeScript, Tailwind CSS, Framer Motion.</p>
+</div>
+<div class="p-10 bg-surface-container rounded-[40px] border border-outline-variant/10">
+<h5 class="text-[10px] font-label-caps tracking-[0.2em] text-secondary mb-6">BACKEND</h5>
+<p class="text-xl font-bold leading-tight">Python, FastAPI, Node.js, PostgreSQL, Redis, gRPC.</p>
+</div>
+<div class="p-10 bg-surface-container rounded-[40px] border border-outline-variant/10">
+<h5 class="text-[10px] font-label-caps tracking-[0.2em] text-secondary mb-6">SYSTEMS</h5>
+<p class="text-xl font-bold leading-tight">Microservices, Event-Driven, Distributed Locking, Auth0.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Editorial Timeline -->
+<section class="py-section-gap relative" id="experience">
+<div class="max-w-container-max mx-auto px-margin-page">
+<div class="mb-32 reveal">
+<span class="font-label-caps text-xs text-secondary tracking-[0.4em] mb-4 block">CAREER PROGRESSION</span>
+<h2 class="font-display-lg text-6xl md:text-8xl font-bold tracking-tighter">The Journey.</h2>
+</div>
+<div class="space-y-48 relative">
+<!-- Refined Timeline Line -->
+<div class="absolute left-0 top-0 w-[1px] h-full bg-gradient-to-b from-transparent via-outline-variant/30 to-transparent"></div>
+<!-- Milestone 1 -->
+<div class="relative pl-12 md:pl-24 group reveal">
+<div class="absolute left-[-4.5px] top-4 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-secondary/10"></div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+<div class="md:col-span-3">
+<span class="text-8xl md:text-9xl font-display-lg font-bold text-outline-variant/10 tracking-tighter block group-hover:text-secondary/10 transition-colors">2024</span>
+<div class="mt-4 inline-flex items-center gap-2 px-3 py-1 bg-secondary/10 rounded-full text-secondary font-bold text-[9px] font-label-caps tracking-widest">CURRENT</div>
+</div>
+<div class="md:col-span-6">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center font-bold text-white text-xs">AD</div>
+<div>
+<h3 class="text-3xl font-bold">Senior Software Architect</h3>
+<p class="text-secondary font-bold text-xs">ArchiDesign Studio</p>
+</div>
+</div>
+<p class="text-on-surface-variant text-lg leading-relaxed mb-8">Leading the development of multi-agent AI ecosystems for enterprise logistics. Orchestrating high-performance RAG pipelines and optimizing inference costs across hybrid cloud infrastructures.</p>
+<div class="flex gap-4">
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container rounded-xl border border-outline-variant/10 text-[10px] font-bold opacity-60"><span class="material-symbols-outlined text-sm">stars</span> AI STRATEGY</div>
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container rounded-xl border border-outline-variant/10 text-[10px] font-bold opacity-60"><span class="material-symbols-outlined text-sm">groups</span> LEADERSHIP</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Milestone 2 -->
+<div class="relative pl-12 md:pl-24 group reveal">
+<div class="absolute left-[-4px] top-4 w-2 h-2 rounded-full bg-outline-variant/40 group-hover:bg-secondary transition-all"></div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+<div class="md:col-span-3">
+<span class="text-8xl md:text-9xl font-display-lg font-bold text-outline-variant/10 tracking-tighter block">2023</span>
+</div>
+<div class="md:col-span-6">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-12 h-12 bg-[#00A4EF] rounded-xl flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h3 class="text-3xl font-bold">Full Stack Engineer (Intern)</h3>
+<p class="text-blue-500 font-bold text-xs uppercase tracking-widest">Microsoft Azure AI</p>
+</div>
+</div>
+<p class="text-on-surface-variant text-lg leading-relaxed">Collaborated with the Azure AI team to implement data visualization layers for real-time monitoring of large-scale model deployments. Reduced API latency by 35% through custom caching layers.</p>
+</div>
+</div>
+</div>
+<!-- Milestone 3 -->
+<div class="relative pl-12 md:pl-24 group reveal">
+<div class="absolute left-[-4px] top-4 w-2 h-2 rounded-full bg-outline-variant/40 group-hover:bg-secondary transition-all"></div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+<div class="md:col-span-3">
+<span class="text-8xl md:text-9xl font-display-lg font-bold text-outline-variant/10 tracking-tighter block">2022</span>
+</div>
+<div class="md:col-span-6">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white"><span class="material-symbols-outlined">emoji_events</span></div>
+<div>
+<h3 class="text-3xl font-bold">SIH National Finalist</h3>
+<p class="text-orange-600 font-bold text-xs uppercase tracking-widest">Ministry of Education, Govt. of India</p>
+</div>
+</div>
+<p class="text-on-surface-variant text-lg leading-relaxed">Developed a decentralized agricultural supply chain solution under the Smart India Hackathon. Focused on transparent ledger implementation and low-connectivity data sync.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Contact Section -->
+<section class="py-section-gap relative overflow-hidden bg-primary" id="contact">
+<div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-surface to-transparent"></div>
+<div class="max-w-container-max mx-auto px-margin-page relative pt-48 pb-32">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-24 items-center">
+<div class="lg:col-span-6">
+<h2 class="font-display-lg text-white text-[12vw] lg:text-[7vw] leading-[0.8] tracking-tighter mb-16 reveal">
+                        Ready to<br/><span class="text-secondary italic">Collaborate?</span>
+</h2>
+<div class="flex flex-col md:flex-row gap-16 reveal">
+<div class="space-y-4">
+<p class="text-white/30 font-label-caps text-[9px] tracking-[0.4em]">LOCATION</p>
+<p class="text-white text-2xl font-bold">Bengaluru, India</p>
+</div>
+<div class="space-y-4">
+<p class="text-white/30 font-label-caps text-[9px] tracking-[0.4em]">COORDINATES</p>
+<a class="text-secondary text-2xl font-bold hover:text-white transition-colors" href="mailto:hello@ad.engineer">hello@ad.engineer</a>
+</div>
+</div>
+</div>
+<div class="lg:col-span-6 reveal">
+<div class="bg-white rounded-[40px] p-16 shadow-2xl relative overflow-hidden">
+<!-- Subtle form texture -->
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none grid-pattern"></div>
+<form class="space-y-10 relative z-10">
+<div class="space-y-2 group">
+<label class="text-[9px] font-label-caps tracking-[0.3em] text-secondary font-bold">IDENTIFICATION</label>
+<input class="w-full bg-transparent border-0 border-b border-black/10 focus:border-secondary focus:ring-0 transition-all py-4 text-xl placeholder:text-black/20" placeholder="Your name" type="text"/>
+</div>
+<div class="space-y-2 group">
+<label class="text-[9px] font-label-caps tracking-[0.3em] text-secondary font-bold">ADDRESS</label>
+<input class="w-full bg-transparent border-0 border-b border-black/10 focus:border-secondary focus:ring-0 transition-all py-4 text-xl placeholder:text-black/20" placeholder="email@company.com" type="email"/>
+</div>
+<div class="space-y-2 group">
+<label class="text-[9px] font-label-caps tracking-[0.3em] text-secondary font-bold">MISSION BRIEF</label>
+<textarea class="w-full bg-transparent border-0 border-b border-black/10 focus:border-secondary focus:ring-0 transition-all py-4 text-xl placeholder:text-black/20 resize-none" placeholder="How can we advance the stack?" rows="2"></textarea>
+</div>
+<button class="w-full py-8 bg-primary text-white rounded-2xl font-label-caps tracking-[0.3em] text-xs hover:bg-secondary transition-all shadow-xl hover:-translate-y-1" type="submit">INITIATE PROTOCOL</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="py-24 bg-primary border-t border-white/5">
+<div class="max-w-container-max mx-auto px-margin-page">
+<div class="flex flex-col md:flex-row justify-between items-center gap-12">
+<div class="font-headline-lg text-4xl font-bold tracking-tighter text-white">AD.</div>
+<div class="flex gap-12">
+<a class="font-label-caps text-[9px] tracking-[0.4em] text-white/40 hover:text-white transition-colors" href="#">LINKEDIN</a>
+<a class="font-label-caps text-[9px] tracking-[0.4em] text-white/40 hover:text-white transition-colors" href="#">GITHUB</a>
+<a class="font-label-caps text-[9px] tracking-[0.4em] text-white/40 hover:text-white transition-colors" href="#">TWITTER</a>
+</div>
+<p class="font-body-md text-white/20 text-[10px] tracking-widest font-label-caps">© 2024 ARCHIDESIGN STUDIO. ENGINEERED FOR SCALE.</p>
+</div>
+</div>
+</footer>
+</body></html>
