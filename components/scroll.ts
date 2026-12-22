@@ -39,13 +39,15 @@ export function mountScroll(
   // The glass occupies 27.9% of the filmed width in the 16:9 source.
   // Interpolate its centre and scale together so both layers stay registered.
   let layout = { x: 0, y: 0, width: 0, dx: 0, dy: 0, zoom: 1 };
+  let introOffset = 0;
   function place(frame: number) {
     lastPaint = frame;
     const focus = ease((frame - 325) / 35) * (1 - ease((frame - 380) / 35));
     canvas.style.setProperty("--edge", focus * 8 + "%");
     const scale = 1 + focus * (layout.zoom - 1);
     const width = layout.width * scale;
-    const x = layout.x + layout.dx * focus;
+    const x =
+      layout.x + layout.dx * focus + introOffset * (1 - ease((frame - 6) / 58));
     const y = layout.y + layout.dy * focus;
     canvas.style.transform = `translate3d(${x - width * 0.709}px,${y - (width * 0.457 * 9) / 16}px,0) scale(${scale})`;
     panel.style.left = x + "px";
@@ -160,6 +162,11 @@ export function mountScroll(
     const y =
       (stacked ? filmHeight * 0.285 : filmHeight * 0.5) -
       (width * 0.043 * 9) / 16;
+    // Centre the laptop in the portrait crop, easing back into the camera pan.
+    introOffset =
+      stacked && w <= 600
+        ? -Math.min((width - w) * 0.4, w * 0.1 + width * 0.014)
+        : 0;
     const targetWidth = Math.min(
       width * 0.279,
       w * (stacked ? 0.76 : 0.39),
