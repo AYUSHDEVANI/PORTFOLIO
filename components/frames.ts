@@ -1,3 +1,4 @@
+import { motionFrames } from "./motion";
 export const LAST_FRAME = 575;
 function useFullHD() {
   const { connection, deviceMemory } = navigator as Navigator & {
@@ -30,34 +31,45 @@ export function createRenderer(
     target = -1,
     reduced = false,
     raf = 0;
+  let preview = false;
+  const motion = motionFrames(schedule, LAST_FRAME);
   const sequence = openSequence(schedule, () => frame, hd);
   function schedule() {
-    if (!raf && frame !== target) raf = requestAnimationFrame(paint);
+    if (!raf && (frame !== target || preview))
+      raf = requestAnimationFrame(paint);
   }
   function paint() {
     raf = 0;
     const step = Math.sign(target - frame);
-    if (!step) return;
     let best = -1;
-    for (const n of sequence.frames.keys()) {
-      if (
-        n !== target &&
-        (reduced ||
-          frame < 0 ||
-          (n - frame) * step <= 0 ||
-          (target - n) * step < 0)
-      )
+    let image: ImageBitmap | undefined;
+    let lightweight = false;
+    // Paint only frames between the current and requested positions.
+    // Full quality wins ties, including when the scroll has stopped.
+    for (const bank of [sequence.frames, motion.frames]) {
+      if (bank === motion.frames && (reduced || !step || target === 0))
         continue;
-      if (best < 0 || Math.abs(target - n) < Math.abs(target - best)) best = n;
+      for (const [n, bitmap] of bank) {
+        if (
+          n !== target &&
+          (frame < 0 ||
+            reduced ||
+            (n - frame) * step <= 0 ||
+            (target - n) * step < 0)
+        )
+          continue;
+        if (best >= 0 && Math.abs(target - n) >= Math.abs(target - best))
+          continue;
+        best = n;
+        image = bitmap;
+        lightweight = bank === motion.frames;
+      }
     }
-    if (best < 0) return;
-    ctx.drawImage(
-      sequence.frames.get(best)!,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+    if (!image) return;
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    preview = lightweight;
+    canvas.dataset.quality = preview ? "motion" : "full";
+    if (frame === best) return;
     frame = best;
     canvas.dataset.frame = String(frame);
     onPaint?.(frame);
@@ -66,11 +78,13 @@ export function createRenderer(
     draw(n: number, reduce = false) {
       target = n;
       reduced = reduce;
+      motion.draw(n, reduce);
       sequence.draw(n, reduce);
       schedule();
     },
     dispose() {
       cancelAnimationFrame(raf);
+      motion.dispose();
       sequence.dispose();
     },
   };
@@ -97,6 +111,7 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
     disposed = false,
     reduced = false,
     stride = 1;
+  let settle = 0;
   function requestPack(group: number) {
     if (
       group < 0 ||
@@ -108,7 +123,10 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
       return;
     const abort = new AbortController();
     pending.set(group, abort);
-    fetch(directory + group + ".bin?v=2", { signal: abort.signal })
+    fetch(directory + group + ".bin?v=2", {
+      signal: abort.signal,
+      priority: "low",
+    })
       .then(async (response) => {
         if (!response.ok) throw Error("Unavailable frame group");
         const data = await response.arrayBuffer();
@@ -200,6 +218,7 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
     frames: bitmaps,
     draw(n: number, reduce = false) {
       if (n === target && reduced === reduce) return;
+      const initial = target < 0;
       const delta = n - target;
       if (delta) {
         direction = Math.sign(delta);
@@ -214,10 +233,21 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
           abort.abort();
           pending.delete(key);
         }
-      // Keep the first pack ready for instant scrolling. Fetch the next
-      // pack only once playback starts. A static poster needs no pack.
-      if (!reduced || n !== 0) requestPack(group);
-      if (!reduced && n !== 0) requestPack(group + direction);
+      // Preserve sharp frames for deliberate reading-speed scrolls.
+      clearTimeout(settle);
+      if (!reduced || n !== 0) {
+        if (reduced || n === 0 || initial || Math.abs(delta) <= 1) {
+          requestPack(group);
+          if (!reduced && n !== 0 && packs.has(group))
+            requestPack(group + direction);
+        }
+        // During flings avoid starting large downloads for transient frames.
+        // A settled target always gets its original frame, even after a jump.
+        settle = window.setTimeout(() => {
+          requestPack(group);
+          if (!reduced && n !== 0) requestPack(group + direction);
+        }, 100);
+      }
       for (const [key, bitmap] of bitmaps) {
         const distance = (key - n) * direction;
         if (
@@ -232,6 +262,7 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
     },
     dispose() {
       disposed = true;
+      clearTimeout(settle);
       controller.abort();
       for (const abort of pending.values()) abort.abort();
       for (const bitmap of bitmaps.values()) bitmap.close();
