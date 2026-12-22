@@ -77,12 +77,12 @@ export function createRenderer(
 }
 
 function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
-  const groupSize = hd ? 12 : 24;
+  const groupSize = hd ? 8 : 16;
   let posterFailed = false;
   const source = (n: number) =>
     hd && !posterFailed && n === 0
-      ? "/hd/poster.webp"
-      : "/frames/" + String(n).padStart(4, "0") + ".webp";
+      ? "/hd/poster.webp?v=2"
+      : "/frames/" + String(n).padStart(4, "0") + ".webp?v=2";
   const directory = hd ? "/hd/" : "/sequence/";
   const packs = new Set<number>();
   const pending = new Map<number, AbortController>();
@@ -108,7 +108,7 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
       return;
     const abort = new AbortController();
     pending.set(group, abort);
-    fetch(directory + group + ".bin", { signal: abort.signal })
+    fetch(directory + group + ".bin?v=2", { signal: abort.signal })
       .then(async (response) => {
         if (!response.ok) throw Error("Unavailable frame group");
         const data = await response.arrayBuffer();
@@ -155,11 +155,19 @@ function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
       return;
     if (!blob && n !== target) return;
     decoding.add(n);
-    const input = blob
-      ? Promise.resolve(blob)
-      : fetch(source(n), { signal: controller.signal }).then((r) => r.blob());
-    input
-      .then((b) => createImageBitmap(b))
+    async function bitmapForFrame() {
+      if (blob) return createImageBitmap(blob);
+      // Use the same image cache as the CSS background and preload.
+      if (hd && n === 0 && !posterFailed) {
+        const poster = new Image();
+        poster.src = source(n);
+        await poster.decode();
+        return createImageBitmap(poster);
+      }
+      const response = await fetch(source(n), { signal: controller.signal });
+      return createImageBitmap(await response.blob());
+    }
+    bitmapForFrame()
       .then((bitmap) => {
         if (disposed || Math.abs(n - target) > 16) bitmap.close();
         else {
