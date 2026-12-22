@@ -40,7 +40,7 @@ with sync_playwright() as pw:
   with p.expect_download() as file:d.get_by_text("Download résumé").click()
   assert file.value.suggested_filename.endswith('.pdf')
   p.keyboard.press("Escape")
-  assert p.locator("canvas[data-frame]").get_attribute('data-frame')=='0'
+  assert p.locator("canvas").get_attribute('data-frame')=='0'
   button.click()
   d.get_by_role('button',name='Clear').click()
   ask("Explain the architecture of PIKRS","Parallel lookups")
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
   assert "PIKRS" in p.locator('.project-body[aria-hidden=false] h2').inner_text()
   button.click()
   d.get_by_role('button',name="Close assistant").click()
-  assert p.locator("canvas[data-frame]").get_attribute('data-frame')=='365'
+  assert p.locator("canvas").get_attribute('data-frame')=='365'
   print(w,"passed",flush=True)
   p.close()
  assert not errors,errors

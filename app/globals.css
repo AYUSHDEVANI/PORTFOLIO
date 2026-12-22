@@ -1720,65 +1720,17 @@ summary:hover .milestone {
     --foot: calc(clamp(52px, 8svh, 68px) + env(safe-area-inset-bottom));
     --g: max(5.6vw, env(safe-area-inset-left), env(safe-area-inset-right));
   }
-  /* Keep the image full bleed even as browser controls retract. */
-  .stage,
-  .stage:after {
-    height: 100dvh;
-  }
-  .stage canvas {
-    mask-image: linear-gradient(transparent, black 13% 75%, transparent),
-      linear-gradient(90deg, transparent, black 6% 94%, transparent);
-    will-change: transform;
-  }
-  .stage .surround {
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-position: 60% center;
-    transform: scale(1.14);
-    transform-origin: center;
-    mask-image: none;
-    filter: blur(20px) saturate(1.25);
-    will-change: auto;
-  }
   .stage:after {
     background: linear-gradient(
-      180deg,
-      #02081491,
-      transparent 17%,
-      #03081322 26%,
-      #030813b5 44%,
-      #030913e6 63%,
-      #030811ce 86%,
-      #030811e6
+      #060b13 2%,
+      transparent 15% 25%,
+      #060b13eb 39%,
+      #060b13 47%
     );
-    opacity: calc(0.62 + 0.38 * var(--shade, 1));
   }
-  .copy :is(h1, h2, p, .kicker) {
-    text-shadow: 0 1px 12px #010712a6;
-  }
-  header {
-    top: max(10px, env(safe-area-inset-top));
-    left: 4vw;
-    right: 4vw;
-    height: clamp(48px, 6.5svh, 56px);
-    padding: 0 6px 0 16px;
-    gap: 8px;
-    border-radius: 40px;
-    border: 1px solid #cfedff26;
-    background: #08132096;
-    backdrop-filter: blur(15px);
-  }
-  header .contact {
-    background: none;
-    border: 0;
-  }
-  header .logo img {
-    width: 42px;
-  }
-  #links {
-    right: 0;
-    top: calc(100% + 8px);
+  [data-scene="home"] .stage:after,
+  [data-scene="contact"] .stage:after {
+    background: linear-gradient(#060b13 1%, transparent 17% 35%, #060b13 48%);
   }
   #home .copy,
   #contact .copy {
@@ -1868,35 +1820,17 @@ summary:hover .milestone {
   }
   footer {
     gap: 12px;
-    justify-content: space-between;
-    background: transparent;
+    background: #060b13f5;
+    border-top: 1px solid #c1d9ff1a;
   }
   #advance {
     min-height: 42px;
   }
-  #advance .advance-label {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-  }
-  #advance {
-    gap: 10px;
-  }
-  #advance span {
-    font-size: 18px;
-  }
   .track {
-    position: fixed;
-    top: calc(var(--head) + 20px);
-    right: 0;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     background: none;
-    width: 32px;
-    height: clamp(120px, 19svh, 174px);
+    height: 44px;
   }
   .track-fill {
     display: none;
@@ -1905,36 +1839,15 @@ summary:hover .milestone {
     position: static;
     transform: none;
     padding: 0;
-    width: 100%;
+    height: 100%;
     flex: 1;
   }
   .track .track-dot:before {
-    width: 3px;
-    height: 42%;
+    width: 55%;
+    height: 3px;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     transform: none;
-  }
-  #home .copy {
-    top: 42svh;
-  }
-  #home .kicker {
-    margin-bottom: 1.6svh;
-  }
-  #home .actions {
-    margin-top: 2.3svh;
-  }
-  #home .hero-links {
-    margin-top: 1.6svh;
-  }
-  #contact .actions > * {
-    background: #0a1725b8;
-  }
-  #projects .copy {
-    top: 46svh;
-  }
-  .plate .glass {
-    border-radius: 10px;
   }
 }
 @media (max-width: 600px) and (orientation: portrait) and (max-height: 720px) {
@@ -1969,17 +1882,12 @@ summary:hover .milestone {
   #contact h2 {
     font-size: 5.4svh;
   }
-  #home .actions,
-  #home .hero-links {
-    margin-top: 7px;
-  }
   .stage:after {
     background: linear-gradient(
-      #02081491,
-      transparent 16%,
-      #03081370 27%,
-      #030913db 42%,
-      #030811de
+      #060b13,
+      transparent 14%,
+      #060b13dd 29%,
+      #060b13 41%
     );
   }
 }
