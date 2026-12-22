@@ -383,3 +383,20 @@
     font-size: 27px;
   }
 }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .launch {
+    width: 46px;
+    height: 46px;
+    gap: 0;
+    padding: 0;
+    font-size: 0;
+    justify-content: center;
+    border-color: #8feeff85;
+    background: radial-gradient(circle at 32% 10%, #1c4657df, #091b2cea);
+  }
+  .launch svg {
+    width: 23px;
+    height: 23px;
+  }
+}

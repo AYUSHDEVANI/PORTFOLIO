@@ -41,7 +41,7 @@ with sync_playwright() as pw:
    if i%2:p.keyboard.press('Escape')
    else:d.locator('[aria-label="Close case study"]').click()
    assert abs(p.evaluate('scrollY')-before)<2
-   assert p.locator('canvas').get_attribute('data-frame')=='365'
+   assert p.locator('canvas[data-frame]').get_attribute('data-frame')=='365'
    p.click('[aria-label="Next project"]')
   print(w,'passed')
   p.close()

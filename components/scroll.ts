@@ -39,16 +39,23 @@ export function mountScroll(
   // The glass occupies 27.9% of the filmed width in the 16:9 source.
   // Interpolate its centre and scale together so both layers stay registered.
   let layout = { x: 0, y: 0, width: 0, dx: 0, dy: 0, zoom: 1 };
-  let introOffset = 0;
+  const portrait = matchMedia("(max-width: 600px) and (orientation: portrait)");
+  let camera: ReturnType<typeof phoneCamera> | undefined;
+  // A small copy of the same frame extends the scene beneath the typography.
+  // Create it only for phones and never decode a second sequence.
+  let surround: CanvasRenderingContext2D | null = null;
+  function paintSurround() {
+    if (surround) surround.drawImage(canvas, 0, 0, 144, 81);
+  }
   function place(frame: number) {
     lastPaint = frame;
     const focus = ease((frame - 325) / 35) * (1 - ease((frame - 380) / 35));
     canvas.style.setProperty("--edge", focus * 8 + "%");
-    const scale = 1 + focus * (layout.zoom - 1);
-    const width = layout.width * scale;
-    const x =
-      layout.x + layout.dx * focus + introOffset * (1 - ease((frame - 6) / 58));
-    const y = layout.y + layout.dy * focus;
+    const shot = camera?.(frame);
+    const width = shot?.width ?? layout.width * (1 + focus * (layout.zoom - 1));
+    const scale = shot ? width / layout.width : 1 + focus * (layout.zoom - 1);
+    const x = shot?.x ?? layout.x + layout.dx * focus;
+    const y = shot?.y ?? layout.y + layout.dy * focus;
     canvas.style.transform = `translate3d(${x - width * 0.709}px,${y - (width * 0.457 * 9) / 16}px,0) scale(${scale})`;
     panel.style.left = x + "px";
     panel.style.top = y + "px";
@@ -96,6 +103,7 @@ export function mountScroll(
     }
     root.style.setProperty("--shade", String(0.28 + 0.72 * peak));
     root.style.setProperty("--progress", String(frame / LAST_FRAME));
+    paintSurround();
     place(frame);
   }
   const renderer = createRenderer(canvas, present);
@@ -162,11 +170,22 @@ export function mountScroll(
     const y =
       (stacked ? filmHeight * 0.285 : filmHeight * 0.5) -
       (width * 0.043 * 9) / 16;
-    // Centre the laptop in the portrait crop, easing back into the camera pan.
-    introOffset =
-      stacked && w <= 600
-        ? -Math.min((width - w) * 0.4, w * 0.1 + width * 0.014)
-        : 0;
+    if (portrait.matches) {
+      camera = phoneCamera(w, filmHeight, top, bottom);
+      if (!surround) {
+        const layer = document.createElement("canvas");
+        layer.className = "surround";
+        layer.width = 144;
+        layer.height = 81;
+        surround = layer.getContext("2d", { alpha: false });
+        if (surround) stage.append(layer);
+      }
+      paintSurround();
+    } else {
+      camera = undefined;
+      surround?.canvas.remove();
+      surround = null;
+    }
     const targetWidth = Math.min(
       width * 0.279,
       w * (stacked ? 0.76 : 0.39),
@@ -244,6 +263,51 @@ export function mountScroll(
     motion.removeEventListener("change", wake);
     sizes.disconnect();
     cancelAnimationFrame(raf);
+    surround?.canvas.remove();
     renderer.dispose();
+  };
+}
+
+// Each shot marks a source point (normalized x/y), its vertical position
+// on the phone, and the rendered width of the original 16:9 composition.
+function phoneCamera(w: number, h: number, top: number, bottom: number) {
+  const wide = Math.max(w, Math.min(w * 2.56, h * 1.29));
+  const cover = (h * 16) / 9;
+  const gallery = Math.min(w * 0.76, (bottom - top) * 0.68) / 0.279;
+  const shots = [
+    [0, 0.614, 0.51, 0.276, wide],
+    [26, 0.606, 0.49, 0.268, wide * 1.04],
+    [65, 0.535, 0.43, 0.27, cover * 0.86],
+    [90, 0.465, 0.42, 0.275, cover * 0.93],
+    [128, 0.495, 0.4, 0.28, cover],
+    [172, 0.445, 0.44, 0.36, cover * 1.06],
+    [221, 0.5, 0.54, 0.39, cover * 1.12],
+    [252, 0.51, 0.51, 0.35, cover],
+    [278, 0.5, 0.505, 0.248, cover * 0.96],
+    [315, 0.61, 0.48, 0.29, cover * 1.06],
+    [358, 0.709, 0.457, (top + bottom) / 2 / h, gallery],
+    [378, 0.709, 0.457, (top + bottom) / 2 / h, gallery],
+    [399, 0.622, 0.51, 0.29, cover * 0.92],
+    [435, 0.58, 0.49, 0.32, cover * 1.08],
+    [487, 0.495, 0.49, 0.38, cover],
+    [519, 0.543, 0.49, 0.31, wide * 1.14],
+    [558, 0.603, 0.49, 0.265, wide * 0.96],
+    [575, 0.616, 0.49, 0.27, wide * 0.93],
+  ];
+  return (frame: number) => {
+    let i = 1;
+    while (i < shots.length - 1 && frame > shots[i][0]) i++;
+    const a = shots[i - 1],
+      b = shots[i];
+    const t = ease((frame - a[0]) / (b[0] - a[0]));
+    const mix = (k: number) => a[k] + (b[k] - a[k]) * t;
+    const width = mix(4);
+    // Express each crop in the glass panel's coordinates to keep the
+    // interactive project screenshot registered throughout the approach.
+    return {
+      width,
+      x: w / 2 + (0.709 - mix(1)) * width,
+      y: h * mix(3) + ((0.457 - mix(2)) * width * 9) / 16,
+    };
   };
 }
