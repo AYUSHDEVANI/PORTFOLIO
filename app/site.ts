@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const domain =
+  process.env.VERCEL_ENV === "production"
+    ? "ayush-devani.vercel.app"
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const url = new URL(
   process.env.SITE_URL ||
     (domain ? "https://" + domain : "http://localhost:3000"),
