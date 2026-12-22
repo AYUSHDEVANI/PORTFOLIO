@@ -29,11 +29,12 @@ with sync_playwright() as pw:
             frame(n)
             if section=='projects':
                 p.wait_for_function("()=>document.querySelectorAll('.plate img').length===5 && [...document.querySelectorAll('.plate img')].every(i=>i.naturalWidth>0)")
+        assert not p.locator('a[href="/film"]').count()
+        redirect=p.request.get(url+'/film',max_redirects=0)
+        assert redirect.status==308 and redirect.headers['location']=='/'
         p.goto(url+'/film')
         frame(0)
-        p.get_by_role('button',name='Play film').click()
-        p.wait_for_function("()=>Number(document.querySelector('canvas').dataset.frame)>24")
-        p.get_by_role('button',name='Pause film').click()
+        assert p.url==url+'/'
         assert not errors,errors
         p.close()
     browser.close()

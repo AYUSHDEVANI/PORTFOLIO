@@ -15,19 +15,10 @@ assert(
     robots.includes("Sitemap: " + origin + "/sitemap.xml"),
 );
 const sitemap = read("sitemap.xml.body");
-for (const [path, html] of [
-  ["/", home],
-  ["/film", read("film.html")],
-]) {
-  assert(sitemap.includes("<loc>" + origin + path + "</loc>"));
-  assert(
-    html.includes(
-      'rel="canonical" href="' + origin + (path === "/" ? "" : path) + '"',
-    ),
-  );
-  assert(html.includes('property="og:image" content="' + origin + '/share"'));
-  assert(html.includes('name="twitter:card" content="summary_large_image"'));
-}
+assert(sitemap.includes("<loc>" + origin + "/</loc>"));
+assert(!sitemap.includes("/film") && !home.includes('href="/film"'));
+assert(home.includes('property="og:image" content="' + origin + '/share"'));
+assert(home.includes('name="twitter:card" content="summary_large_image"'));
 const profile = JSON.parse(
   home.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1],
 );

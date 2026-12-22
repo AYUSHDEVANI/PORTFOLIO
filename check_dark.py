@@ -26,8 +26,7 @@ with sync_playwright() as pw:
      p.screenshot(path=f'test-results/dark-{scene}-{w}.png')
      assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   else:
-   p.click('button[data-toggle]')
-   p.wait_for_function('Number(document.querySelector("canvas").dataset.frame)>8')
+   assert p.url==sys.argv[1].rstrip('/')+'/'
  assert not any('daylight' in u for u in urls)
  assert not errors,errors
  print('Passed dark-only checks')

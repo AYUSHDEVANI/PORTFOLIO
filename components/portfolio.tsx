@@ -1,7 +1,6 @@
 "use client";
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { AskAyush } from "./ask-ayush";
-import Link from "next/link";
 import { projects } from "./projects";
 import { CaseStudy } from "./case-study";
 import { ProjectScreen } from "./project-screen";
@@ -119,16 +118,6 @@ export function Portfolio({ children }: { children: React.ReactNode }) {
           ))}
         </div>
         <AskAyush select={select} />
-        <Link
-          prefetch={false}
-          href="/film"
-          aria-label="Open the 24 second interactive film"
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16">
-            <path fill="currentColor" d="M3 1 15 8 3 15Z" />
-          </svg>
-          Play film <small>00:24</small>
-        </Link>
       </footer>
     </div>
   );

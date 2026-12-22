@@ -7,7 +7,7 @@ Next.js App Router, React and TypeScript. Tested with Node 22.17 and npm 10.
     npm ci
     npm run dev
 
-Open http://localhost:3000 and visit /film for the interactive player. Both routes share the same WebP assets. No API keys or additional media processing are required.
+Open http://localhost:3000. Old /film links redirect to the homepage. No API keys or additional media processing are required.
 
 ## Edit
 
@@ -17,7 +17,7 @@ Open http://localhost:3000 and visit /film for the interactive player. Both rout
 - public/ayush-devani.svg is the header monogram. app/icon.svg is its square favicon.
 - components/scroll.ts maps the six section positions to film frames. Adjust the stops when changing section order or timing.
 - components/frames.ts manages the canvas and image cache. public/frames contains 0000.webp through 0575.webp.
-- app/film contains the standalone player. Replace public/Ayush-Devani.pdf to update the resume.
+- Replace public/Ayush-Devani.pdf to update the resume.
 
 ## Production
 
@@ -37,7 +37,7 @@ With Python, Playwright and its Chromium browser installed, run the following ag
 
 ## Animation
 
-The scroll controller uses the displayed frame to drive staggered reveals and the chapter indicator. In components/scroll.ts, each cue contains four frame numbers for the entrance, end of entrance, start of exit and end of exit. The stops array maps page positions to film frames. The film viewer and portfolio share components/frames.ts.
+The scroll controller uses the displayed frame to drive staggered reveals and the chapter indicator. In components/scroll.ts, each cue contains four frame numbers for the entrance, end of entrance, start of exit and end of exit. The stops array maps page positions to film frames.
 
 The dev and build scripts generate public/sequence from the 576 cleaned WebPs in public/frames. The binary groups contain 24 WebPs each. After changing frames, run npm run build again. Keep public/frames available for the first paint and fallback.
 ## Interactive case studies
@@ -75,4 +75,4 @@ For a public release run the following commands with SITE_URL configured.
 
 The release command runs next build and checks the generated canonical URLs, indexability, sitemap, robots rules, social card, profile, projects and PDF. It expects a public domain. For Vercel use the Next.js preset and npm run build for preview builds. Use npm run release in a production-only build job. The Node start command is for self-hosting. Serve at the origin root over HTTPS. Check /robots.txt, /sitemap.xml and /share on the live domain. Submit the sitemap in Search Console after ownership verification.
 
-To test a local production build, run npm run build and npm start, then run python check_phase5.py http://localhost:3000 with Chrome and Python Playwright installed. This exercises all section stops, the gallery, reduced motion, asset caching, the hero without JavaScript and film playback. The initial sequence budget assumes the existing first pack. If replacing footage, recheck that budget. Media paths cache for one hour, so allow for that window after replacing files.
+To test a local production build, run npm run build and npm start, then run python check_phase5.py http://localhost:3000 with Chrome and Python Playwright installed. This exercises all section stops, the gallery, reduced motion, asset caching, the hero without JavaScript and the legacy redirect. The initial sequence budget assumes the existing first pack. If replacing footage, recheck that budget. Media paths cache for one hour, so allow for that window after replacing files.

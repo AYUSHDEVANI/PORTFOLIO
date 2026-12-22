@@ -489,10 +489,6 @@ footer svg {
   color: var(--ice);
   font-size: 20px;
 }
-footer small {
-  font-size: 10px;
-  color: #a7bdce;
-}
 .track {
   height: 1px;
   background: var(--line);
@@ -849,9 +845,6 @@ footer {
 @media (max-width: 1080px), (max-height: 600px) {
   .project-dots,
   .track-dot,
-  footer small {
-    display: none;
-  }
   .contact {
     padding: 8px 14px;
     gap: 10px;
