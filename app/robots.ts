@@ -1,13 +1,10 @@
-import { MetadataRoute } from "next";
-import { SITE_CONFIG } from "@/constants/site";
-
+import type { MetadataRoute } from "next";
+import { indexable, origin } from "./site";
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/private/",
-    },
-    sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
-  };
+  return indexable
+    ? {
+        rules: { userAgent: "*", allow: "/" },
+        sitemap: origin + "/sitemap.xml",
+      }
+    : { rules: { userAgent: "*", disallow: "/" } };
 }

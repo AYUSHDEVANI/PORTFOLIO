@@ -1,0 +1,58 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import sys
+Path("test-results").mkdir(exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel="chrome")
+ errors=[]
+ for w,h in [(1440,900),(390,844),(320,568),(768,1024),(568,320)]:
+  p=b.new_page(viewport=dict(width=w,height=h),is_mobile=w<1000,has_touch=w<1000,reduced_motion="no-preference" if w==1440 else "reduce")
+  p.set_default_timeout(6000)
+  p.on("pageerror",lambda e:errors.append(str(e)))
+  p.goto(sys.argv[1])
+  p.wait_for_selector('canvas[data-frame="0"]')
+  p.wait_for_timeout(1050 if w==1440 else 120)
+  button=p.get_by_role("button",name="Ask Ayush")
+  if w==1440:p.screenshot(path="test-results/assistant-home.png")
+  button.click()
+  d=p.locator('dialog[open]')
+  field=d.get_by_role("textbox")
+  p.wait_for_timeout(400)
+  assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  p.screenshot(path=f'test-results/assistant-{w}.png')
+  def ask(q,expected):
+   field.fill(q)
+   field.press("Enter")
+   p.wait_for_timeout(70)
+   text=d.locator('[role=log]>div').last.inner_text()
+   assert expected.lower() in text.lower(),(w,q,text)
+  ask("Who is Ayush Devani?","Ahmedabad")
+  ask("What is his CGPA?","8.5")
+  ask("What did he do at Purezza?","500+")
+  ask("Does he have experience with TensorFlow?","verify")
+  ask("What are his skills?","PyTorch")
+  ask("What projects has he built?","PIKRS")
+  ask("Explain IndustriFix AI","maintenance engineer")
+  ask("How does it work?","Engineer review")
+  ask("What is its stack?","Qdrant")
+  d.get_by_role('button',name='Clear').click()
+  d.get_by_role('button',name='Summarize his résumé').click()
+  with p.expect_download() as file:d.get_by_text("Download résumé").click()
+  assert file.value.suggested_filename.endswith('.pdf')
+  p.keyboard.press("Escape")
+  assert p.locator("canvas").get_attribute('data-frame')=='0'
+  button.click()
+  d.get_by_role('button',name='Clear').click()
+  ask("Explain the architecture of PIKRS","Parallel lookups")
+  p.wait_for_timeout(400)
+  p.screenshot(path=f'test-results/answer-{w}.png')
+  d.get_by_role("link",name="PIKRS").last.click()
+  p.wait_for_selector('canvas[data-frame="365"]')
+  assert "PIKRS" in p.locator('.project-body[aria-hidden=false] h2').inner_text()
+  button.click()
+  d.get_by_role('button',name="Close assistant").click()
+  assert p.locator("canvas").get_attribute('data-frame')=='365'
+  print(w,"passed",flush=True)
+  p.close()
+ assert not errors,errors
+ b.close()

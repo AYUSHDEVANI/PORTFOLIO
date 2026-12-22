@@ -1,14 +1,37 @@
 import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
+const config: NextConfig = {
+  devIndicators: false,
+  poweredByHeader: false,
+  async headers() {
+    return [
       {
-        protocol: "https",
-        hostname: "images.unsplash.com",
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+          },
+        ],
       },
-    ],
+      ...(process.env.NODE_ENV === "production"
+        ? ["frames", "sequence", "projects"].map((folder) => ({
+            source: "/" + folder + "/:path*",
+            headers: [
+              {
+                key: "Cache-Control",
+                value: "public, max-age=3600, must-revalidate",
+              },
+            ],
+          }))
+        : []),
+    ];
   },
+  turbopack: { root: process.cwd() },
 };
-
-export default nextConfig;
+export default config;
