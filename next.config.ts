@@ -20,7 +20,7 @@ const config: NextConfig = {
         ],
       },
       ...(process.env.NODE_ENV === "production"
-        ? ["frames", "sequence", "projects"].map((folder) => ({
+        ? ["hd", "frames", "sequence", "projects"].map((folder) => ({
             source: "/" + folder + "/:path*",
             headers: [
               {

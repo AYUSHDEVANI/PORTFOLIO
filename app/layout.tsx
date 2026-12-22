@@ -27,7 +27,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  preload("/frames/0000.webp", { as: "image", fetchPriority: "high" });
+  preload("/hd/poster.webp", { as: "image", fetchPriority: "high" });
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={[GeistSans.variable, GeistMono.variable].join(" ")}>

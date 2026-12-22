@@ -1,17 +1,36 @@
 export const LAST_FRAME = 575;
-const groupSize = 24;
+function useFullHD() {
+  const { connection, deviceMemory } = navigator as Navigator & {
+    connection?: {
+      saveData?: boolean;
+      effectiveType?: string;
+    };
+    deviceMemory?: number;
+  };
+  if (
+    connection?.saveData ||
+    (connection?.effectiveType && connection.effectiveType !== "4g") ||
+    (deviceMemory && deviceMemory <= 2)
+  )
+    return false;
+  return Math.max(innerWidth, (innerHeight * 16) / 9) * devicePixelRatio > 1100;
+}
 
 // Display the closest decoded frame in the direction of travel.
 export function createRenderer(
   canvas: HTMLCanvasElement,
   onPaint?: (frame: number) => void,
 ) {
+  // Select once per mount so rotating or resizing never resets playback.
+  const hd = useFullHD();
+  canvas.width = hd ? 1920 : 1280;
+  canvas.height = hd ? 1080 : 720;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   let frame = -1,
     target = -1,
     reduced = false,
     raf = 0;
-  const sequence = openSequence(schedule, () => frame);
+  const sequence = openSequence(schedule, () => frame, hd);
   function schedule() {
     if (!raf && frame !== target) raf = requestAnimationFrame(paint);
   }
@@ -32,7 +51,13 @@ export function createRenderer(
       if (best < 0 || Math.abs(target - n) < Math.abs(target - best)) best = n;
     }
     if (best < 0) return;
-    ctx.drawImage(sequence.frames.get(best)!, 0, 0);
+    ctx.drawImage(
+      sequence.frames.get(best)!,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
     frame = best;
     canvas.dataset.frame = String(frame);
     onPaint?.(frame);
@@ -51,10 +76,14 @@ export function createRenderer(
   };
 }
 
-function openSequence(ready: () => void, pinned: () => number) {
+function openSequence(ready: () => void, pinned: () => number, hd: boolean) {
+  const groupSize = hd ? 12 : 24;
+  let posterFailed = false;
   const source = (n: number) =>
-    "/frames/" + String(n).padStart(4, "0") + ".webp";
-  const directory = "/sequence/";
+    hd && !posterFailed && n === 0
+      ? "/hd/poster.webp"
+      : "/frames/" + String(n).padStart(4, "0") + ".webp";
+  const directory = hd ? "/hd/" : "/sequence/";
   const packs = new Set<number>();
   const pending = new Map<number, AbortController>();
   const blobs = new Map<number, Blob>();
@@ -71,7 +100,7 @@ function openSequence(ready: () => void, pinned: () => number) {
   function requestPack(group: number) {
     if (
       group < 0 ||
-      group > 23 ||
+      group * groupSize > LAST_FRAME ||
       packs.has(group) ||
       pending.has(group) ||
       failed.has(group)
@@ -120,7 +149,7 @@ function openSequence(ready: () => void, pinned: () => number) {
     if (
       !blob &&
       n !== 0 &&
-      bitmaps.size > 0 &&
+      (hd || bitmaps.size > 0) &&
       !failed.has(Math.floor(n / groupSize))
     )
       return;
@@ -140,7 +169,8 @@ function openSequence(ready: () => void, pinned: () => number) {
       })
       .catch(() => {
         if (disposed) return;
-        if (!blob) unavailable.add(n);
+        if (!blob && hd && n === 0 && !posterFailed) posterFailed = true;
+        else if (!blob) unavailable.add(n);
         else {
           blobs.delete(n);
           failed.add(Math.floor(n / groupSize));
@@ -154,7 +184,8 @@ function openSequence(ready: () => void, pinned: () => number) {
   function fill() {
     decode(target);
     if (reduced) return;
-    for (let i = 1; i <= 6; i++) decode(target + i * direction * stride);
+    for (let i = 1; i <= (hd ? 4 : 6); i++)
+      decode(target + i * direction * stride);
     for (let i = 1; i <= 2; i++) decode(target - i * direction);
   }
   return {
@@ -175,13 +206,16 @@ function openSequence(ready: () => void, pinned: () => number) {
           abort.abort();
           pending.delete(key);
         }
-      // Keep the first second ready for instant scrolling. Fetch the next
-      // second only once playback starts. A static poster needs no pack.
+      // Keep the first pack ready for instant scrolling. Fetch the next
+      // pack only once playback starts. A static poster needs no pack.
       if (!reduced || n !== 0) requestPack(group);
       if (!reduced && n !== 0) requestPack(group + direction);
       for (const [key, bitmap] of bitmaps) {
         const distance = (key - n) * direction;
-        if (key !== pinned() && (distance > 12 || distance < -4)) {
+        if (
+          key !== pinned() &&
+          (distance > (hd ? 8 : 12) || distance < (hd ? -2 : -4))
+        ) {
           bitmap.close();
           bitmaps.delete(key);
         }

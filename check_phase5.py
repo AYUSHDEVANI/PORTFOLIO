@@ -22,6 +22,7 @@ with sync_playwright() as pw:
         print(mode,resources,flush=True)
         assert 'projects' not in resources and 'film' not in resources
         assert resources.get('sequence',0) <= (0 if mode=='reduce' else 510000)
+        assert resources.get('hd',0) <= (160000 if mode=='reduce' else 990000)
         assert 'max-age=3600' in p.request.get(url+'/sequence/0.bin').headers['cache-control']
         for section,n in [('about',79),('skills',278),('projects',365),('experience',398),('contact',575),('home',0)]:
             p.evaluate('id=>document.getElementById(id).scrollIntoView({behavior:"instant"})',section)

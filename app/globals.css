@@ -57,7 +57,7 @@ canvas {
 }
 canvas {
   object-fit: cover;
-  background: center/cover no-repeat url(/frames/0000.webp);
+  background: center/cover no-repeat url(/hd/poster.webp);
 }
 .stage:after {
   content: "";
